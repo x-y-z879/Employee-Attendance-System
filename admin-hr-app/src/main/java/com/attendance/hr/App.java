@@ -1,5 +1,6 @@
 package com.attendance.hr;
 
+import com.attendance.hr.ui.DashboardPanel;
 import com.attendance.hr.ui.LoginPanel;
 import com.formdev.flatlaf.FlatLightLaf;
 
@@ -8,16 +9,30 @@ import javax.swing.SwingUtilities;
 
 public class App {
 
+    private static JFrame frame;
+
     public static void main(String[] args) {
         FlatLightLaf.setup();
 
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("HR Admin - Employee Attendance System");
+            frame = new JFrame("HR Admin - Employee Attendance System");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(1000, 650);
+            frame.setSize(1200, 700);
             frame.setLocationRelativeTo(null);
-            frame.setContentPane(new LoginPanel());
+            showLogin();
             frame.setVisible(true);
         });
+    }
+
+    public static void showLogin() {
+        frame.setContentPane(new LoginPanel(App::showDashboard));
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    public static void showDashboard() {
+        frame.setContentPane(new DashboardPanel(App::showLogin));
+        frame.revalidate();
+        frame.repaint();
     }
 }

@@ -20,8 +20,10 @@ public class LoginPanel extends JPanel {
     private final JPasswordField passwordField = new JPasswordField();
     private final JButton loginButton = new JButton("Login");
     private final JButton forgotButton = new JButton("Forgot Password?");
+    private final Runnable onSuccess;
 
-    public LoginPanel() {
+    public LoginPanel(Runnable onSuccess) {
+        this.onSuccess = onSuccess;
         setLayout(new GridBagLayout());
         setBackground(new Color(245, 247, 250));
 
@@ -109,8 +111,6 @@ public class LoginPanel extends JPanel {
         }
 
         // مؤقتاً: لا يوجد Backend بعد. لاحقاً نرسل طلب POST /api/auth/login
-        JOptionPane.showMessageDialog(this,
-                "Login form is valid.\n(Backend connection will be added later.)",
-                "Login", JOptionPane.INFORMATION_MESSAGE);
+        onSuccess.run();
     }
 }
