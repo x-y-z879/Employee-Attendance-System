@@ -1,123 +1,561 @@
 package com.attendance.hr.ui;
 
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Cursor;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridLayout;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
 
 public class DashboardPanel extends JPanel {
 
-    private static final Color BLUE = new Color(37, 99, 235);
-    private static final Color SIDEBAR = new Color(30, 41, 59);
+    private CardLayout cardLayout;
+    private JPanel pages;
+    private JButton activeButton;
+
+    private static final Color NAVY = new Color(23, 37, 84);
+    private static final Color SIDEBAR_TEXT = new Color(203, 213, 225);
+    private static final Color ACTIVE_BLUE = new Color(37, 99, 235);
+    private static final Color BACKGROUND = new Color(241, 245, 249);
+    private static final Color WHITE = Color.WHITE;
 
     public DashboardPanel(Runnable onLogout) {
+
         setLayout(new BorderLayout());
+        setBackground(BACKGROUND);
+
+        cardLayout = new CardLayout();
+        pages = new JPanel(cardLayout);
+        pages.setBackground(BACKGROUND);
+
+        // 1. Dashboard
+        pages.add(buildContent(), "Dashboard");
+
+        // 2. Employee Management
+        pages.add(
+                new EmployeePanel(),
+                "Employee Management"
+        );
+
+        // 3. Attendance Records
+        pages.add(
+                new AttendancePanel(),
+                "Attendance Records"
+        );
+
+        // 4. Attendance Corrections
+        pages.add(
+                new AttendanceCorrectionsPanel(),
+                "Attendance Corrections"
+        );
+
+        // 5. Work Schedules
+        pages.add(
+                new WorkSchedulesPanel(),
+                "Work Schedules"
+        );
+
+        // 6. HR Reports
+        pages.add(
+                new HRReportsPanel(),
+                "HR Reports"
+        );
+
+        // 7. User & Role Management
+        pages.add(
+                new UserRolePanel(),
+                "User & Role Management"
+        );
+
         add(buildSidebar(onLogout), BorderLayout.WEST);
-        add(buildContent(), BorderLayout.CENTER);
+        add(pages, BorderLayout.CENTER);
+
+        cardLayout.show(pages, "Dashboard");
     }
+
+    // =====================================
+    // SIDEBAR
+    // =====================================
 
     private JPanel buildSidebar(Runnable onLogout) {
-        JPanel side = new JPanel();
-        side.setLayout(new BoxLayout(side, BoxLayout.Y_AXIS));
-        side.setBackground(SIDEBAR);
-        side.setPreferredSize(new Dimension(230, 0));
-        side.setBorder(BorderFactory.createEmptyBorder(20, 12, 20, 12));
 
-        JLabel logo = new JLabel("HR Admin");
-        logo.setForeground(Color.WHITE);
-        logo.setFont(logo.getFont().deriveFont(Font.BOLD, 20f));
-        logo.setBorder(BorderFactory.createEmptyBorder(0, 8, 20, 0));
-        side.add(logo);
+        JPanel sidebar = new JPanel();
 
-        String[] items = {
-                "Dashboard", "Employee Management", "Attendance Records",
-                "Attendance Corrections", "Work Schedules", "HR Reports",
-                "User & Role Management"
+        sidebar.setLayout(
+                new BoxLayout(sidebar, BoxLayout.Y_AXIS)
+        );
+
+        sidebar.setBackground(NAVY);
+        sidebar.setPreferredSize(new Dimension(255, 0));
+
+        sidebar.setBorder(
+                new EmptyBorder(25, 15, 20, 15)
+        );
+
+        JPanel logoPanel = new JPanel();
+
+        logoPanel.setLayout(
+                new BoxLayout(logoPanel, BoxLayout.Y_AXIS)
+        );
+
+        logoPanel.setOpaque(false);
+        logoPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel logo = new JLabel("HR ADMIN");
+
+        logo.setFont(
+                new Font("SansSerif", Font.BOLD, 23)
+        );
+
+        logo.setForeground(WHITE);
+
+        JLabel subtitle = new JLabel(
+                "Employee Attendance System"
+        );
+
+        subtitle.setFont(
+                new Font("SansSerif", Font.PLAIN, 11)
+        );
+
+        subtitle.setForeground(SIDEBAR_TEXT);
+
+        logoPanel.add(logo);
+        logoPanel.add(Box.createVerticalStrut(6));
+        logoPanel.add(subtitle);
+
+        sidebar.add(logoPanel);
+        sidebar.add(Box.createVerticalStrut(35));
+
+        JLabel menuLabel = new JLabel("MAIN MENU");
+
+        menuLabel.setFont(
+                new Font("SansSerif", Font.BOLD, 11)
+        );
+
+        menuLabel.setForeground(
+                new Color(148, 163, 184)
+        );
+
+        menuLabel.setBorder(
+                new EmptyBorder(0, 10, 12, 0)
+        );
+
+        menuLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        sidebar.add(menuLabel);
+
+        String[][] items = {
+                {"Dashboard", "▦"},
+                {"Employee Management", "♙"},
+                {"Attendance Records", "▤"},
+                {"Attendance Corrections", "✓"},
+                {"Work Schedules", "◷"},
+                {"HR Reports", "▥"},
+                {"User & Role Management", "⚙"}
         };
-        for (String item : items) {
-            side.add(menuButton(item, item.equals("Dashboard")));
-            side.add(Box.createVerticalStrut(4));
+
+        for (String[] item : items) {
+
+            String pageName = item[0];
+            String icon = item[1];
+
+            JButton button = menuButton(
+                    icon + "    " + pageName,
+                    pageName.equals("Dashboard")
+            );
+
+            button.addActionListener(
+                    e -> showPage(pageName, button)
+            );
+
+            if (pageName.equals("Dashboard")) {
+                activeButton = button;
+            }
+
+            sidebar.add(button);
+            sidebar.add(Box.createVerticalStrut(7));
         }
 
-        side.add(Box.createVerticalGlue());
+        sidebar.add(Box.createVerticalGlue());
 
-        JButton logout = menuButton("Logout", false);
-        logout.addActionListener(e -> onLogout.run());
-        side.add(logout);
-        return side;
+        JSeparator separator = new JSeparator();
+
+        separator.setForeground(
+                new Color(51, 65, 85)
+        );
+
+        separator.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 1)
+        );
+
+        sidebar.add(separator);
+        sidebar.add(Box.createVerticalStrut(15));
+
+        JButton logout = menuButton(
+                "↪    Logout",
+                false
+        );
+
+        logout.setForeground(
+                new Color(252, 165, 165)
+        );
+
+        logout.addActionListener(
+                e -> onLogout.run()
+        );
+
+        sidebar.add(logout);
+
+        return sidebar;
     }
 
-    private JButton menuButton(String text, boolean active) {
-        JButton b = new JButton(text);
-        b.setAlignmentX(LEFT_ALIGNMENT);
-        b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
-        b.setHorizontalAlignment(JButton.LEFT);
-        b.setForeground(Color.WHITE);
-        b.setBackground(active ? BLUE : SIDEBAR);
-        b.setBorderPainted(false);
-        b.setFocusPainted(false);
-        b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        return b;
+    // =====================================
+    // MENU BUTTON
+    // =====================================
+
+    private JButton menuButton(
+            String text,
+            boolean active
+    ) {
+
+        JButton button = new JButton(text);
+
+        button.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        button.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 45)
+        );
+
+        button.setPreferredSize(
+                new Dimension(225, 45)
+        );
+
+        button.setHorizontalAlignment(
+                SwingConstants.LEFT
+        );
+
+        button.setFont(
+                new Font("SansSerif", Font.BOLD, 13)
+        );
+
+        button.setForeground(WHITE);
+
+        button.setBackground(
+                active ? ACTIVE_BLUE : NAVY
+        );
+
+        button.setBorder(
+                new EmptyBorder(0, 13, 0, 8)
+        );
+
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setOpaque(true);
+
+        button.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+
+        return button;
     }
+
+    // =====================================
+    // NAVIGATION
+    // =====================================
+
+    private void showPage(
+            String pageName,
+            JButton selectedButton
+    ) {
+
+        cardLayout.show(pages, pageName);
+
+        if (activeButton != null) {
+            activeButton.setBackground(NAVY);
+        }
+
+        selectedButton.setBackground(ACTIVE_BLUE);
+
+        activeButton = selectedButton;
+    }
+
+    // =====================================
+    // DASHBOARD CONTENT
+    // =====================================
 
     private JPanel buildContent() {
-        JPanel content = new JPanel(new BorderLayout());
-        content.setBackground(new Color(245, 247, 250));
-        content.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+
+        JPanel content = new JPanel(
+                new BorderLayout(20, 25)
+        );
+
+        content.setBackground(BACKGROUND);
+
+        content.setBorder(
+                new EmptyBorder(30, 35, 30, 35)
+        );
+
+        JPanel header = new JPanel(new BorderLayout());
+
+        header.setOpaque(false);
+
+        JPanel titlePanel = new JPanel();
+
+        titlePanel.setLayout(
+                new BoxLayout(titlePanel, BoxLayout.Y_AXIS)
+        );
+
+        titlePanel.setOpaque(false);
 
         JLabel title = new JLabel("HR Dashboard");
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 26f));
 
-        JLabel note = new JLabel("Demo data - will be replaced by real data from the Backend API");
-        note.setForeground(new Color(180, 83, 9));
+        title.setFont(
+                new Font("SansSerif", Font.BOLD, 29)
+        );
 
-        JPanel header = new JPanel(new GridLayout(2, 1));
-        header.setOpaque(false);
-        header.add(title);
-        header.add(note);
-        header.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
+        title.setForeground(
+                new Color(30, 41, 59)
+        );
+
+        JLabel subtitle = new JLabel(
+                "Welcome to your employee attendance management system."
+        );
+
+        subtitle.setFont(
+                new Font("SansSerif", Font.PLAIN, 13)
+        );
+
+        subtitle.setForeground(
+                new Color(100, 116, 139)
+        );
+
+        titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(7));
+        titlePanel.add(subtitle);
+
+        header.add(titlePanel, BorderLayout.WEST);
+
+        JLabel demoNote = new JLabel(
+                "DEMO DATA - Backend not connected"
+        );
+
+        demoNote.setOpaque(true);
+
+        demoNote.setBackground(
+                new Color(254, 243, 199)
+        );
+
+        demoNote.setForeground(
+                new Color(146, 64, 14)
+        );
+
+        demoNote.setFont(
+                new Font("SansSerif", Font.BOLD, 11)
+        );
+
+        demoNote.setBorder(
+                new EmptyBorder(9, 12, 9, 12)
+        );
+
+        header.add(demoNote, BorderLayout.EAST);
+
         content.add(header, BorderLayout.NORTH);
 
-        JPanel kpis = new JPanel(new GridLayout(1, 5, 16, 0));
-        kpis.setOpaque(false);
-        kpis.add(kpiCard("Total Employees", "100", BLUE));
-        kpis.add(kpiCard("Present Today", "85", new Color(22, 163, 74)));
-        kpis.add(kpiCard("Late Today", "8", new Color(217, 119, 6)));
-        kpis.add(kpiCard("Absent Today", "7", new Color(220, 38, 38)));
-        kpis.add(kpiCard("Pending Corrections", "3", new Color(124, 58, 237)));
+        JPanel kpis = new JPanel(
+                new GridLayout(1, 5, 15, 15)
+        );
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setOpaque(false);
-        top.add(kpis, BorderLayout.NORTH);
-        content.add(top, BorderLayout.CENTER);
+        kpis.setOpaque(false);
+
+        kpis.add(
+                kpiCard(
+                        "TOTAL EMPLOYEES",
+                        "100",
+                        new Color(37, 99, 235)
+                )
+        );
+
+        kpis.add(
+                kpiCard(
+                        "PRESENT TODAY",
+                        "85",
+                        new Color(22, 163, 74)
+                )
+        );
+
+        kpis.add(
+                kpiCard(
+                        "LATE TODAY",
+                        "8",
+                        new Color(217, 119, 6)
+                )
+        );
+
+        kpis.add(
+                kpiCard(
+                        "ABSENT TODAY",
+                        "7",
+                        new Color(220, 38, 38)
+                )
+        );
+
+        kpis.add(
+                kpiCard(
+                        "PENDING CORRECTIONS",
+                        "3",
+                        new Color(124, 58, 237)
+                )
+        );
+
+        JPanel center = new JPanel(new BorderLayout());
+
+        center.setOpaque(false);
+
+        center.add(kpis, BorderLayout.NORTH);
+
+        JPanel information = new JPanel();
+
+        information.setLayout(
+                new BoxLayout(information, BoxLayout.Y_AXIS)
+        );
+
+        information.setBackground(WHITE);
+
+        information.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(
+                                new Color(226, 232, 240)
+                        ),
+                        new EmptyBorder(20, 20, 20, 20)
+                )
+        );
+
+        JLabel overviewTitle = new JLabel(
+                "System Overview"
+        );
+
+        overviewTitle.setFont(
+                new Font("SansSerif", Font.BOLD, 18)
+        );
+
+        overviewTitle.setForeground(
+                new Color(30, 41, 59)
+        );
+
+        JLabel description = new JLabel(
+                "Use the sidebar to manage employees, attendance, schedules and HR reports."
+        );
+
+        description.setFont(
+                new Font("SansSerif", Font.PLAIN, 13)
+        );
+
+        description.setForeground(
+                new Color(100, 116, 139)
+        );
+
+        information.add(overviewTitle);
+        information.add(Box.createVerticalStrut(12));
+        information.add(description);
+
+        JPanel lowerPanel = new JPanel(new BorderLayout());
+
+        lowerPanel.setOpaque(false);
+
+        lowerPanel.setBorder(
+                new EmptyBorder(25, 0, 0, 0)
+        );
+
+        lowerPanel.add(
+                information,
+                BorderLayout.CENTER
+        );
+
+        center.add(
+                lowerPanel,
+                BorderLayout.CENTER
+        );
+
+        content.add(center, BorderLayout.CENTER);
+
         return content;
     }
 
-    private JPanel kpiCard(String label, String value, Color color) {
-        JPanel card = new JPanel(new GridLayout(2, 1));
-        card.setBackground(Color.WHITE);
-        card.setPreferredSize(new Dimension(150, 110));
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createMatteBorder(4, 0, 0, 0, color),
-                BorderFactory.createEmptyBorder(14, 16, 14, 16)));
+    // =====================================
+    // KPI CARD
+    // =====================================
 
-        JLabel v = new JLabel(value);
-        v.setFont(v.getFont().deriveFont(Font.BOLD, 34f));
-        v.setForeground(color);
+    private JPanel kpiCard(
+            String label,
+            String value,
+            Color accent
+    ) {
 
-        JLabel l = new JLabel(label);
-        l.setForeground(Color.GRAY);
+        JPanel card = new JPanel();
 
-        card.add(v);
-        card.add(l);
+        card.setLayout(
+                new BoxLayout(card, BoxLayout.Y_AXIS)
+        );
+
+        card.setBackground(WHITE);
+
+        card.setBorder(
+                BorderFactory.createCompoundBorder(
+                        BorderFactory.createMatteBorder(
+                                4, 0, 0, 0, accent
+                        ),
+                        new EmptyBorder(17, 14, 17, 10)
+                )
+        );
+
+        JLabel title = new JLabel(label);
+
+        title.setFont(
+                new Font("SansSerif", Font.BOLD, 10)
+        );
+
+        title.setForeground(
+                new Color(100, 116, 139)
+        );
+
+        JLabel number = new JLabel(value);
+
+        number.setFont(
+                new Font("SansSerif", Font.BOLD, 32)
+        );
+
+        number.setForeground(accent);
+
+        card.add(title);
+        card.add(Box.createVerticalStrut(15));
+        card.add(number);
+
         return card;
+    }
+
+    // =====================================
+    // PLACEHOLDER PAGE
+    // =====================================
+
+    private JPanel placeholderPage(String pageName) {
+
+        JPanel panel = new JPanel(new BorderLayout());
+
+        panel.setBackground(BACKGROUND);
+
+        panel.setBorder(
+                new EmptyBorder(35, 35, 35, 35)
+        );
+
+        JLabel title = new JLabel(pageName);
+
+        title.setFont(
+                new Font("SansSerif", Font.BOLD, 28)
+        );
+
+        title.setForeground(
+                new Color(30, 41, 59)
+        );
+
+        panel.add(title, BorderLayout.NORTH);
+
+        return panel;
     }
 }
