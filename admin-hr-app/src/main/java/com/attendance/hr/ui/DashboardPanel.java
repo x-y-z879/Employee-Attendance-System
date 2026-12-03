@@ -24,7 +24,6 @@ public class DashboardPanel extends JPanel {
         add(buildContent(), BorderLayout.CENTER);
     }
 
-    // القائمة الجانبية
     private JPanel buildSidebar(Runnable onLogout) {
         JPanel side = new JPanel();
         side.setLayout(new BoxLayout(side, BoxLayout.Y_AXIS));
@@ -69,7 +68,6 @@ public class DashboardPanel extends JPanel {
         return b;
     }
 
-    // المحتوى الرئيسي
     private JPanel buildContent() {
         JPanel content = new JPanel(new BorderLayout());
         content.setBackground(new Color(245, 247, 250));
@@ -88,7 +86,6 @@ public class DashboardPanel extends JPanel {
         header.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         content.add(header, BorderLayout.NORTH);
 
-        // بطاقات KPI (أرقام تجريبية)
         JPanel kpis = new JPanel(new GridLayout(1, 5, 16, 0));
         kpis.setOpaque(false);
         kpis.add(kpiCard("Total Employees", "100", BLUE));
@@ -101,7 +98,6 @@ public class DashboardPanel extends JPanel {
         top.setOpaque(false);
         top.add(kpis, BorderLayout.NORTH);
         content.add(top, BorderLayout.CENTER);
-
         return content;
     }
 

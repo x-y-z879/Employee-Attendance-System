@@ -13,7 +13,6 @@ public class App {
 
     public static void main(String[] args) {
         FlatLightLaf.setup();
-
         SwingUtilities.invokeLater(() -> {
             frame = new JFrame("HR Admin - Employee Attendance System");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
